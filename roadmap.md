@@ -51,6 +51,7 @@ Nom officiel exact à utiliser partout : **ANW KA SUKU**
 - [x] Séparation des fournisseurs : la clé sous STRIPE_LIVE_API_KEY est SasPay et ne doit jamais être envoyée à Stripe
 - [ ] Confirmation automatique des paiements Stripe — en attente d'une véritable clé Stripe (STRIPE_SECRET_KEY), de la clé de signature webhook et d'une activation explicite
 - [ ] Mobile Money via SasPay, encaissements et décaissements — en attente de confirmation du site du compte SasPay avant connexion et vérification des moyens disponibles au Mali ; aucun mouvement réel activé
+- [x] SasPay : code prêt (session de paiement + webhook signé /api/public/saspay-webhook), désactivé tant que SASPAY_PAYMENTS_ENABLED n'est pas à true avec SASPAY_API_KEY et SASPAY_WEBHOOK_SECRET ; reste à tester en mode test avec le compte SasPay
 
 ## Plus tard (hors sprint 1)
 - Mobile Money, wallet, retraits, commissions, messagerie temps réel

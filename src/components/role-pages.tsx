@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { startCardPayment } from "@/lib/payments.functions";
+import { startCardPayment, startMobileMoneyPayment } from "@/lib/payments.functions";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -660,6 +660,32 @@ function PayByCardButton({ orderId }: { orderId: string }) {
   );
 }
 
+function PayByMobileMoneyButton({ orderId }: { orderId: string }) {
+  const pay = useServerFn(startMobileMoneyPayment);
+  const [busy, setBusy] = useState(false);
+  return (
+    <Button
+      size="sm"
+      variant="hero"
+      disabled={busy}
+      onClick={async () => {
+        setBusy(true);
+        try {
+          const res = await pay({ data: { orderId } });
+          if ("url" in res && res.url) window.location.assign(res.url);
+          else toast.error(("error" in res && res.error) || "Paiement impossible.");
+        } catch {
+          toast.error("Le paiement Mobile Money est momentanément indisponible.");
+        } finally {
+          setBusy(false);
+        }
+      }}
+    >
+      {busy ? "Redirection…" : "Payer par Mobile Money"}
+    </Button>
+  );
+}
+
 function OrdersTable({ rows, canPay = false }: { rows: any[]; canPay?: boolean }) {
   return (
     <div className="overflow-hidden rounded-xl border bg-card shadow-card">
@@ -692,7 +718,10 @@ function OrdersTable({ rows, canPay = false }: { rows: any[]; canPay?: boolean }
                     ) : r.status === "cancelled" ? (
                       "—"
                     ) : (
-                      <PayByCardButton orderId={r.id} />
+                      <div className="flex flex-wrap gap-2">
+                        <PayByMobileMoneyButton orderId={r.id} />
+                        <PayByCardButton orderId={r.id} />
+                      </div>
                     )}
                   </td>
                 )}
