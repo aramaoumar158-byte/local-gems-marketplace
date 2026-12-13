@@ -4,11 +4,13 @@ const API = "https://api.stripe.com/v1";
 
 export function cardPaymentsReady(): boolean {
   return process.env["STRIPE_PAYMENTS_ENABLED"] === "true"
-    && Boolean(process.env["STRIPE_LIVE_API_KEY"] && process.env["STRIPE_WEBHOOK_SECRET"]);
+    && Boolean(process.env["STRIPE_SECRET_KEY"] && process.env["STRIPE_WEBHOOK_SECRET"]);
 }
 
 function secretKey(): string {
-  const key = process.env["STRIPE_LIVE_API_KEY"];
+  // STRIPE_LIVE_API_KEY is a legacy name containing the owner's SasPay key.
+  // Never fall back to it when authenticating with Stripe.
+  const key = process.env["STRIPE_SECRET_KEY"];
   if (!key) throw new Error("Stripe key not configured");
   return key;
 }

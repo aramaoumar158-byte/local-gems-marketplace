@@ -1,6 +1,29 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { cardPaymentsReady, verifyStripeSignature } from './stripe.server.ts';
+import { cardPaymentsReady, createCardCheckout, verifyStripeSignature } from './stripe.server.ts';
+
+test('la clé SasPay ne peut pas être envoyée à Stripe, même si Stripe est activé', async () => {
+  const names = ['STRIPE_PAYMENTS_ENABLED', 'STRIPE_LIVE_API_KEY', 'STRIPE_SECRET_KEY', 'STRIPE_WEBHOOK_SECRET'];
+  const prior = Object.fromEntries(names.map(name => [name, process.env[name]]));
+  const originalFetch = globalThis.fetch;
+  let calls = 0;
+  try {
+    process.env['STRIPE_PAYMENTS_ENABLED'] = 'true';
+    process.env['STRIPE_LIVE_API_KEY'] = 'saspay-test-only';
+    process.env['STRIPE_WEBHOOK_SECRET'] = 'test-only';
+    delete process.env['STRIPE_SECRET_KEY'];
+    globalThis.fetch = async () => { calls++; throw new Error('Unexpected request'); };
+    assert.equal(cardPaymentsReady(), false);
+    await assert.rejects(createCardCheckout({ orderId: 'test', reference: 'test', amountXof: 2500, origin: 'https://example.com' }), /pas encore activés/);
+    assert.equal(calls, 0);
+  } finally {
+    globalThis.fetch = originalFetch;
+    for (const name of names) {
+      if (prior[name] === undefined) delete process.env[name];
+      else process.env[name] = prior[name];
+    }
+  }
+});
 
 test('aucun encaissement avant activation explicite et confirmation configurée', () => {
   const prior = process.env['STRIPE_PAYMENTS_ENABLED'];
