@@ -1,4 +1,6 @@
 import { Link } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
+import { startCardPayment } from "@/lib/payments.functions";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -403,7 +405,7 @@ export function ClientPage({ slug = "" }: { slug?: string }) {
             Chargement de vos commandes…
           </p>
         ) : (orders.data ?? []).length ? (
-          <OrdersTable rows={orders.data ?? []} />
+          <OrdersTable rows={orders.data ?? []} canPay />
         ) : (
           <EmptyLike
             title="Aucune commande"
@@ -632,14 +634,40 @@ function CartPanel() {
   );
 }
 
-function OrdersTable({ rows }: { rows: any[] }) {
+function PayByCardButton({ orderId }: { orderId: string }) {
+  const pay = useServerFn(startCardPayment);
+  const [busy, setBusy] = useState(false);
+  return (
+    <Button
+      size="sm"
+      variant="hero"
+      disabled={busy}
+      onClick={async () => {
+        setBusy(true);
+        try {
+          const res = await pay({ data: { orderId } });
+          if ("url" in res && res.url) window.location.assign(res.url);
+          else toast.error(("error" in res && res.error) || "Paiement impossible.");
+        } catch {
+          toast.error("Le paiement par carte est momentanément indisponible.");
+        } finally {
+          setBusy(false);
+        }
+      }}
+    >
+      {busy ? "Redirection…" : "Payer par carte"}
+    </Button>
+  );
+}
+
+function OrdersTable({ rows, canPay = false }: { rows: any[]; canPay?: boolean }) {
   return (
     <div className="overflow-hidden rounded-xl border bg-card shadow-card">
       <div className="overflow-x-auto">
         <table className="w-full min-w-[680px] text-left text-sm">
           <thead className="bg-secondary text-xs uppercase text-muted-foreground">
             <tr>
-              {["Référence", "Produits", "Total", "Statut"].map((h) => (
+              {["Référence", "Produits", "Total", "Statut", ...(canPay ? ["Paiement"] : [])].map((h) => (
                 <th key={h} className="px-5 py-4">
                   {h}
                 </th>
@@ -657,6 +685,17 @@ function OrdersTable({ rows }: { rows: any[] }) {
                 <td className="px-5 py-4">
                   <Pill s={r.status} />
                 </td>
+                {canPay && (
+                  <td className="px-5 py-4">
+                    {r.payment_status === "paid" ? (
+                      <span className="text-xs font-bold text-primary">Payée</span>
+                    ) : r.status === "cancelled" ? (
+                      "—"
+                    ) : (
+                      <PayByCardButton orderId={r.id} />
+                    )}
+                  </td>
+                )}
               </tr>
             ))}
           </tbody>

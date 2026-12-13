@@ -46,5 +46,11 @@ Nom officiel exact à utiliser partout : **ANW KA SUKU**
 - [ ] Messagerie client ↔ vendeur (`conversations` / `messages`)
 - [ ] Commission plateforme et décrément du stock côté serveur (aujourd'hui : montant transmis par le client, stock inchangé)
 
+## Paiements
+- [x] Préparation Stripe côté serveur : clé privée exclue du dépôt, encaissements désactivés avant configuration complète
+- [x] Séparation des fournisseurs : la clé sous STRIPE_LIVE_API_KEY est SasPay et ne doit jamais être envoyée à Stripe
+- [ ] Confirmation automatique des paiements Stripe — en attente d'une véritable clé Stripe (STRIPE_SECRET_KEY), de la clé de signature webhook et d'une activation explicite
+- [ ] Mobile Money via SasPay, encaissements et décaissements — en attente de confirmation du site du compte SasPay avant connexion et vérification des moyens disponibles au Mali ; aucun mouvement réel activé
+
 ## Plus tard (hors sprint 1)
 - Mobile Money, wallet, retraits, commissions, messagerie temps réel

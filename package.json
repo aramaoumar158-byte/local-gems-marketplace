@@ -9,7 +9,7 @@
     "build:dev": "vite build --mode development",
     "preview": "vite preview",
     "lint": "eslint .",
-    "test": "node --test src/lib/audit.test.js src/lib/audit-review.test.js src/lib/saspay.test.js",
+    "test": "node --test src/lib/audit.test.js src/lib/audit-review.test.js src/lib/payments.test.js src/lib/saspay.test.js",
     "format": "prettier --write ."
   },
   "overrides": {
@@ -76,7 +76,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.32.0",
-    "@lovable.dev/vite-tanstack-config": "2.26.5",
+    "@lovable.dev/vite-tanstack-config": "2.28.0",
     "@types/node": "^22.16.5",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",

@@ -15,3 +15,6 @@
 - AI review uses request-local Responses streaming helpers under src/lib/ai and a raw HTTP server route; terminal provider denial state is durable and blocks subsequent calls until access is restored.
 
 - Public Lovable Cloud connection values are defined as fallbacks in vite.config.ts because .env is excluded from the saved project, so hosted builds would otherwise ship without them.
+
+- Payment credentials are read only in server modules; Stripe checkout stays disabled until explicit activation and webhook signing configuration, to prevent unconfirmed live charges.
+- Stripe must use only STRIPE_SECRET_KEY, never the legacy STRIPE_LIVE_API_KEY slot containing a SasPay credential, to prevent cross-provider secret disclosure.
