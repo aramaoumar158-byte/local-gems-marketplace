@@ -27,6 +27,7 @@ import { Route as ClientSplatRouteImport } from './routes/client.$'
 import { Route as ProduitIdRouteImport } from './routes/produit.$id'
 import { Route as SellerIndexRouteImport } from './routes/seller.index'
 import { Route as SellerSplatRouteImport } from './routes/seller.$'
+import { Route as ApiPublicSaspayWebhookRouteImport } from './routes/api/public/saspay-webhook'
 import { Route as ApiPublicStripeWebhookRouteImport } from './routes/api/public/stripe-webhook'
 
 const IndexRoute = IndexRouteImport.update({
@@ -119,6 +120,11 @@ const SellerSplatRoute = SellerSplatRouteImport.update({
   path: '/seller/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicSaspayWebhookRoute = ApiPublicSaspayWebhookRouteImport.update({
+  id: '/api/public/saspay-webhook',
+  path: '/api/public/saspay-webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicStripeWebhookRoute = ApiPublicStripeWebhookRouteImport.update({
   id: '/api/public/stripe-webhook',
   path: '/api/public/stripe-webhook',
@@ -144,6 +150,7 @@ export interface FileRoutesByFullPath {
   '/admin/': typeof AdminIndexRoute
   '/client/': typeof ClientIndexRoute
   '/seller/': typeof SellerIndexRoute
+  '/api/public/saspay-webhook': typeof ApiPublicSaspayWebhookRoute
   '/api/public/stripe-webhook': typeof ApiPublicStripeWebhookRoute
 }
 export interface FileRoutesByTo {
@@ -165,6 +172,7 @@ export interface FileRoutesByTo {
   '/admin': typeof AdminIndexRoute
   '/client': typeof ClientIndexRoute
   '/seller': typeof SellerIndexRoute
+  '/api/public/saspay-webhook': typeof ApiPublicSaspayWebhookRoute
   '/api/public/stripe-webhook': typeof ApiPublicStripeWebhookRoute
 }
 export interface FileRoutesById {
@@ -187,6 +195,7 @@ export interface FileRoutesById {
   '/admin/': typeof AdminIndexRoute
   '/client/': typeof ClientIndexRoute
   '/seller/': typeof SellerIndexRoute
+  '/api/public/saspay-webhook': typeof ApiPublicSaspayWebhookRoute
   '/api/public/stripe-webhook': typeof ApiPublicStripeWebhookRoute
 }
 export interface FileRouteTypes {
@@ -210,6 +219,7 @@ export interface FileRouteTypes {
     | '/admin/'
     | '/client/'
     | '/seller/'
+    | '/api/public/saspay-webhook'
     | '/api/public/stripe-webhook'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -231,6 +241,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/client'
     | '/seller'
+    | '/api/public/saspay-webhook'
     | '/api/public/stripe-webhook'
   id:
     | '__root__'
@@ -252,6 +263,7 @@ export interface FileRouteTypes {
     | '/admin/'
     | '/client/'
     | '/seller/'
+    | '/api/public/saspay-webhook'
     | '/api/public/stripe-webhook'
   fileRoutesById: FileRoutesById
 }
@@ -274,6 +286,7 @@ export interface RootRouteChildren {
   AdminIndexRoute: typeof AdminIndexRoute
   ClientIndexRoute: typeof ClientIndexRoute
   SellerIndexRoute: typeof SellerIndexRoute
+  ApiPublicSaspayWebhookRoute: typeof ApiPublicSaspayWebhookRoute
   ApiPublicStripeWebhookRoute: typeof ApiPublicStripeWebhookRoute
 }
 
@@ -405,6 +418,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SellerSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/saspay-webhook': {
+      id: '/api/public/saspay-webhook'
+      path: '/api/public/saspay-webhook'
+      fullPath: '/api/public/saspay-webhook'
+      preLoaderRoute: typeof ApiPublicSaspayWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/stripe-webhook': {
       id: '/api/public/stripe-webhook'
       path: '/api/public/stripe-webhook'
@@ -434,6 +454,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminIndexRoute: AdminIndexRoute,
   ClientIndexRoute: ClientIndexRoute,
   SellerIndexRoute: SellerIndexRoute,
+  ApiPublicSaspayWebhookRoute: ApiPublicSaspayWebhookRoute,
   ApiPublicStripeWebhookRoute: ApiPublicStripeWebhookRoute,
 }
 export const routeTree = rootRouteImport
