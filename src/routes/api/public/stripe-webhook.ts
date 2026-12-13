@@ -1,12 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { verifyStripeSignature } from "@/lib/stripe.server";
+import { cardPaymentsReady, verifyStripeSignature } from "@/lib/stripe.server";
 
 export const Route = createFileRoute("/api/public/stripe-webhook")({
   server: {
     handlers: {
       POST: async ({ request }) => {
         const secret = process.env["STRIPE_WEBHOOK_SECRET"];
-        if (!secret) return new Response("Not configured", { status: 503 });
+        if (!secret || !cardPaymentsReady()) return new Response("Not configured", { status: 503 });
         const raw = await request.text();
         const ok = await verifyStripeSignature(raw, request.headers.get("stripe-signature") ?? "", secret);
         if (!ok) return new Response("Invalid signature", { status: 401 });
@@ -26,7 +26,8 @@ export const Route = createFileRoute("/api/public/stripe-webhook")({
           return new Response("mismatch");
         }
         if (order.payment_status !== "paid") {
-          await supabaseAdmin.from("orders").update({ payment_status: "paid" }).eq("id", orderId);
+          const { error } = await supabaseAdmin.from("orders").update({ payment_status: "paid" }).eq("id", orderId);
+          if (error) return new Response("Retry later", { status: 500 });
         }
         return new Response("ok");
       },

@@ -2,6 +2,11 @@
 // time and never leaves the server.
 const API = "https://api.stripe.com/v1";
 
+export function cardPaymentsReady(): boolean {
+  return process.env["STRIPE_PAYMENTS_ENABLED"] === "true"
+    && Boolean(process.env["STRIPE_LIVE_API_KEY"] && process.env["STRIPE_WEBHOOK_SECRET"]);
+}
+
 function secretKey(): string {
   const key = process.env["STRIPE_LIVE_API_KEY"];
   if (!key) throw new Error("Stripe key not configured");
@@ -14,6 +19,7 @@ export async function createCardCheckout(input: {
   amountXof: number;
   origin: string;
 }): Promise<string> {
+  if (!cardPaymentsReady()) throw new Error("Les paiements par carte ne sont pas encore activés.");
   const body = new URLSearchParams({
     mode: "payment",
     "line_items[0][quantity]": "1",
@@ -39,7 +45,7 @@ export async function createCardCheckout(input: {
   });
   const json = (await res.json()) as { url?: string; error?: { message?: string } };
   if (!res.ok || !json.url) {
-    console.error("[stripe] checkout failed", res.status, json.error?.message);
+    console.error("[stripe] checkout failed", res.status);
     throw new Error("Le paiement par carte est momentanément indisponible.");
   }
   return json.url;
@@ -56,7 +62,7 @@ export async function verifyStripeSignature(rawBody: string, header: string, sec
   );
   const t = parts["t"];
   const signatures = header.split(",").filter((p) => p.startsWith("v1=")).map((p) => p.slice(3));
-  if (!t || !signatures.length) return false;
+  if (!t || !/^\d+$/.test(t) || !signatures.length || !Number.isFinite(Number(t))) return false;
   if (Math.abs(Date.now() / 1000 - Number(t)) > 300) return false;
   const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
   const expected = hex(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(`${t}.${rawBody}`)));

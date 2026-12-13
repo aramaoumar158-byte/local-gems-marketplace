@@ -47,9 +47,9 @@ Nom officiel exact à utiliser partout : **ANW KA SUKU**
 - [ ] Commission plateforme et décrément du stock côté serveur (aujourd'hui : montant transmis par le client, stock inchangé)
 
 ## Paiements
-- [x] Paiement par carte Stripe (clé côté serveur uniquement, montant relu en base)
+- [x] Préparation Stripe côté serveur : clé privée exclue du dépôt, encaissements désactivés avant configuration complète
 - [ ] Confirmation automatique des paiements Stripe — en attente de la clé de signature webhook (STRIPE_WEBHOOK_SECRET)
-- [ ] Mobile Money via SasPay (Orange Money, Moov, versements vendeurs) — en attente de la documentation API et des clés SasPay
+- [ ] Mobile Money via SasPay (Orange Money, Moov, versements vendeurs) — documentation publique trouvée ; en attente de confirmation du service ayant émis la clé et de la connexion SasPay
 
 ## Plus tard (hors sprint 1)
 - Mobile Money, wallet, retraits, commissions, messagerie temps réel

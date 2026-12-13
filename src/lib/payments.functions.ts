@@ -1,14 +1,16 @@
 import { createServerFn } from "@tanstack/react-start";
-import { getRequest } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { createCardCheckout } from "./stripe.server";
+import { cardPaymentsReady, createCardCheckout } from "./stripe.server";
 
 /** Starts a Stripe card payment for one of the signed-in customer's own unpaid orders. */
 export const startCardPayment = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) => z.object({ orderId: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
+    if (!cardPaymentsReady()) return { error: "Les paiements par carte ne sont pas encore activés. Votre commande reste disponible pour un paiement à la livraison." } as const;
+    const { data: profile } = await context.supabase.from("profiles").select("status").eq("id", context.userId).maybeSingle();
+    if (!profile || profile.status === "suspended") return { error: "Ce compte ne peut pas effectuer de paiement." } as const;
     // Read through the caller's own client: RLS guarantees they can only see their orders.
     const { data: order } = await context.supabase
       .from("orders")
@@ -20,7 +22,7 @@ export const startCardPayment = createServerFn({ method: "POST" })
     if (order.payment_status === "paid") return { error: "Cette commande est déjà payée." } as const;
     if (order.status === "cancelled" || Number(order.total_amount) <= 0)
       return { error: "Cette commande ne peut pas être payée." } as const;
-    const origin = new URL(getRequest().url).origin;
+    const origin = "https://mali-makers-market.lovable.app";
     const url = await createCardCheckout({
       orderId: order.id,
       reference: order.reference,
