@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { cardPaymentsReady, createCardCheckout, verifyStripeSignature } from './stripe.server.ts';
 
 test('la clé SasPay ne peut pas être envoyée à Stripe, même si Stripe est activé', async () => {
-  const names = ['STRIPE_PAYMENTS_ENABLED', 'STRIPE_LIVE_API_KEY', 'STRIPE_SECRET_KEY', 'STRIPE_WEBHOOK_SECRET'];
+  const names = ['STRIPE_PAYMENTS_ENABLED', 'STRIPE_LIVE_API_KEY', 'STRIPE_SECRET_KEY', 'STRIPE_WEBHOOK_SECRET', 'STRIPE_TEST_API_KEY'];
   const prior = Object.fromEntries(names.map(name => [name, process.env[name]]));
   const originalFetch = globalThis.fetch;
   let calls = 0;
@@ -12,6 +12,7 @@ test('la clé SasPay ne peut pas être envoyée à Stripe, même si Stripe est a
     process.env['STRIPE_LIVE_API_KEY'] = 'saspay-test-only';
     process.env['STRIPE_WEBHOOK_SECRET'] = 'test-only';
     delete process.env['STRIPE_SECRET_KEY'];
+    delete process.env['STRIPE_TEST_API_KEY'];
     globalThis.fetch = async () => { calls++; throw new Error('Unexpected request'); };
     assert.equal(cardPaymentsReady(), false);
     await assert.rejects(createCardCheckout({ orderId: 'test', reference: 'test', amountXof: 2500, origin: 'https://example.com' }), /pas encore activés/);
@@ -32,6 +33,29 @@ test('aucun encaissement avant activation explicite et confirmation configurée'
     assert.equal(cardPaymentsReady(), false);
   } finally {
     if (prior !== undefined) process.env['STRIPE_PAYMENTS_ENABLED'] = prior;
+  }
+});
+
+test('la clé de test Stripe est acceptée, une clé réelle dans ce slot est refusée', async () => {
+  const names = ['STRIPE_PAYMENTS_ENABLED', 'STRIPE_SECRET_KEY', 'STRIPE_TEST_API_KEY', 'STRIPE_WEBHOOK_SECRET'];
+  const prior = Object.fromEntries(names.map(name => [name, process.env[name]]));
+  try {
+    process.env['STRIPE_PAYMENTS_ENABLED'] = 'true';
+    process.env['STRIPE_WEBHOOK_SECRET'] = 'test-only';
+    delete process.env['STRIPE_SECRET_KEY'];
+    process.env['STRIPE_TEST_API_KEY'] = 'sk_test_123';
+    assert.equal(cardPaymentsReady(), true);
+    process.env['STRIPE_TEST_API_KEY'] = 'sk_live_123';
+    assert.equal(cardPaymentsReady(), false);
+    process.env['STRIPE_TEST_API_KEY'] = 'sk_test_123';
+    // La vraie clé du compte reste prioritaire sur le slot de test.
+    process.env['STRIPE_SECRET_KEY'] = 'sk_live_compte';
+    assert.equal(cardPaymentsReady(), true);
+  } finally {
+    for (const name of names) {
+      if (prior[name] === undefined) delete process.env[name];
+      else process.env[name] = prior[name];
+    }
   }
 });
 

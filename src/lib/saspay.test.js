@@ -63,7 +63,7 @@ test("identifiants acceptés", () => {
 import { createSaspayCheckout, saspayPaymentsReady } from "./saspay-checkout.server.ts";
 
 async function withEnv(vars, fn) {
-  const names = ["SASPAY_PAYMENTS_ENABLED", "SASPAY_API_KEY", "SASPAY_WEBHOOK_SECRET"];
+  const names = ["SASPAY_PAYMENTS_ENABLED", "SASPAY_API_KEY", "SASPAY_WEBHOOK_SECRET", "SASPAY_ALLOW_LIVE"];
   const prior = Object.fromEntries(names.map((n) => [n, process.env[n]]));
   const originalFetch = globalThis.fetch;
   try {
@@ -82,13 +82,26 @@ async function withEnv(vars, fn) {
 const order = { orderId: "3f2b8c1e-5a4d-4e6f-9b7a-1c2d3e4f5a6b", reference: "CMD-1", amountXof: 10000.4, origin: "https://exemple.test" };
 
 test("aucun paiement SasPay sans activation explicite et sans les deux secrets", async () => {
-  await withEnv({ SASPAY_API_KEY: "k", SASPAY_WEBHOOK_SECRET: "s" }, async () => {
+  await withEnv({ SASPAY_API_KEY: "sk_test_k", SASPAY_WEBHOOK_SECRET: "s" }, async () => {
     assert.equal(saspayPaymentsReady(), false);
   });
-  await withEnv({ SASPAY_PAYMENTS_ENABLED: "true", SASPAY_API_KEY: "k" }, async () => {
+  await withEnv({ SASPAY_PAYMENTS_ENABLED: "true", SASPAY_API_KEY: "sk_test_k" }, async () => {
     assert.equal(saspayPaymentsReady(), false);
   });
-  await withEnv({ SASPAY_PAYMENTS_ENABLED: "true", SASPAY_API_KEY: "k", SASPAY_WEBHOOK_SECRET: "s" }, async () => {
+  await withEnv({ SASPAY_PAYMENTS_ENABLED: "true", SASPAY_API_KEY: "sk_test_k", SASPAY_WEBHOOK_SECRET: "s" }, async () => {
+    assert.equal(saspayPaymentsReady(), true);
+  });
+});
+
+test("une clé réelle SasPay est bloquée sans autorisation explicite, sans aucun appel réseau", async () => {
+  await withEnv({ SASPAY_PAYMENTS_ENABLED: "true", SASPAY_API_KEY: "sk_live_x", SASPAY_WEBHOOK_SECRET: "s" }, async () => {
+    assert.equal(saspayPaymentsReady(), false);
+    let calls = 0;
+    globalThis.fetch = async () => { calls++; throw new Error("ne doit pas être appelé"); };
+    await assert.rejects(createSaspayCheckout(order), /pas encore activés/);
+    assert.equal(calls, 0);
+  });
+  await withEnv({ SASPAY_PAYMENTS_ENABLED: "true", SASPAY_API_KEY: "sk_live_x", SASPAY_WEBHOOK_SECRET: "s", SASPAY_ALLOW_LIVE: "true" }, async () => {
     assert.equal(saspayPaymentsReady(), true);
   });
 });

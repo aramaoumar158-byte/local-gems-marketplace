@@ -3,10 +3,20 @@
 // Requête et réponse calquées sur le plugin officiel SasPay pour WooCommerce.
 import { SASPAY_API_BASE_URL } from './saspay.ts';
 
+/**
+ * Les clés fournies par le propriétaire sont des clés de test : une clé réelle (sk_live_)
+ * est refusée tant que SASPAY_ALLOW_LIVE n'est pas explicitement à 'true'.
+ */
+export function saspayKeyAllowed(key: string | undefined): boolean {
+  if (!key) return false;
+  return key.startsWith('sk_test_') || process.env['SASPAY_ALLOW_LIVE'] === 'true';
+}
+
 /** Aucun encaissement tant que l'activation n'est pas explicite ET que les deux secrets sont présents. */
 export function saspayPaymentsReady(): boolean {
   return process.env['SASPAY_PAYMENTS_ENABLED'] === 'true'
-    && Boolean(process.env['SASPAY_API_KEY'] && process.env['SASPAY_WEBHOOK_SECRET']);
+    && Boolean(process.env['SASPAY_WEBHOOK_SECRET'])
+    && saspayKeyAllowed(process.env['SASPAY_API_KEY']);
 }
 
 // Clé d'idempotence : la même commande dans la même fenêtre de 10 minutes réutilise la même session,

@@ -49,9 +49,13 @@ Nom officiel exact à utiliser partout : **ANW KA SUKU**
 ## Paiements
 - [x] Préparation Stripe côté serveur : clé privée exclue du dépôt, encaissements désactivés avant configuration complète
 - [x] Séparation des fournisseurs : la clé sous STRIPE_LIVE_API_KEY est SasPay et ne doit jamais être envoyée à Stripe
-- [ ] Confirmation automatique des paiements Stripe — en attente d'une véritable clé Stripe (STRIPE_SECRET_KEY), de la clé de signature webhook et d'une activation explicite
-- [ ] Mobile Money via SasPay, encaissements et décaissements — en attente de confirmation du site du compte SasPay avant connexion et vérification des moyens disponibles au Mali ; aucun mouvement réel activé
-- [x] SasPay : code prêt (session de paiement + webhook signé /api/public/saspay-webhook), désactivé tant que SASPAY_PAYMENTS_ENABLED n'est pas à true avec SASPAY_API_KEY et SASPAY_WEBHOOK_SECRET ; reste à tester en mode test avec le compte SasPay
+- [x] Clés fournies par le propriétaire = clés de TEST : slot Stripe STRIPE_TEST_API_KEY limité aux sk_test_, clé SasPay sk_live_ bloquée sans SASPAY_ALLOW_LIVE=true
+- [x] SasPay : SASPAY_API_KEY et SASPAY_WEBHOOK_SECRET enregistrés dans le coffre ; code prêt (session de paiement + webhook signé /api/public/saspay-webhook)
+- [x] SasPay : mode test activé (SASPAY_PAYMENTS_ENABLED=true) ; webhook /api/public/saspay-webhook vérifié : il refuse une confirmation non signée (401)
+- [ ] SasPay : paiement de test bout en bout avec un compte client, puis création du webhook dans app.saspay.me vers https://mali-makers-market.lovable.app/api/public/saspay-webhook pour la confirmation automatique
+- [ ] SasPay : versements aux vendeurs — adresse IP fixe exigée par SasPay, donc versements depuis le tableau de bord SasPay pour l'instant
+- [ ] Stripe : clé de test STRIPE_TEST_API_KEY enregistrée ; en attente de STRIPE_WEBHOOK_SECRET (whsec_...) et de STRIPE_PAYMENTS_ENABLED=true pour tester une carte de test
+- [ ] Passage en argent réel : seulement après validation des tests et demande explicite du propriétaire
 
 ## Plus tard (hors sprint 1)
 - Mobile Money, wallet, retraits, commissions, messagerie temps réel

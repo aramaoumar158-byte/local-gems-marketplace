@@ -2,15 +2,27 @@
 // time and never leaves the server.
 const API = "https://api.stripe.com/v1";
 
-export function cardPaymentsReady(): boolean {
-  return process.env["STRIPE_PAYMENTS_ENABLED"] === "true"
-    && Boolean(process.env["STRIPE_SECRET_KEY"] && process.env["STRIPE_WEBHOOK_SECRET"]);
+/**
+ * Only two slots are accepted, never STRIPE_LIVE_API_KEY: that legacy name holds the
+ * owner's SasPay key and must never be sent to Stripe.
+ * - STRIPE_SECRET_KEY: the Stripe account secret key.
+ * - STRIPE_TEST_API_KEY: test-only slot, ignored unless the value is an sk_test_ key,
+ *   so a live key pasted there by mistake cannot charge a real card.
+ */
+function secretKey(): string | null {
+  const key = process.env["STRIPE_SECRET_KEY"];
+  if (key) return key;
+  const testKey = process.env["STRIPE_TEST_API_KEY"];
+  return testKey?.startsWith("sk_test_") ? testKey : null;
 }
 
-function secretKey(): string {
-  // STRIPE_LIVE_API_KEY is a legacy name containing the owner's SasPay key.
-  // Never fall back to it when authenticating with Stripe.
-  const key = process.env["STRIPE_SECRET_KEY"];
+export function cardPaymentsReady(): boolean {
+  return process.env["STRIPE_PAYMENTS_ENABLED"] === "true"
+    && Boolean(secretKey() && process.env["STRIPE_WEBHOOK_SECRET"]);
+}
+
+function requireSecretKey(): string {
+  const key = secretKey();
   if (!key) throw new Error("Stripe key not configured");
   return key;
 }
@@ -39,7 +51,7 @@ export async function createCardCheckout(input: {
   const res = await fetch(`${API}/checkout/sessions`, {
     method: "POST",
     headers: {
-      Authorization: `Bearer ${secretKey()}`,
+      Authorization: `Bearer ${requireSecretKey()}`,
       "Content-Type": "application/x-www-form-urlencoded",
       "Idempotency-Key": `checkout-${input.orderId}-${Math.floor(Date.now() / 600000)}`,
     },
