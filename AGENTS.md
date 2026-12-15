@@ -19,3 +19,4 @@
 - Payment credentials are read only in server modules; Stripe checkout stays disabled until explicit activation and webhook signing configuration, to prevent unconfirmed live charges.
 - Stripe must use only STRIPE_SECRET_KEY, never the legacy STRIPE_LIVE_API_KEY slot containing a SasPay credential, to prevent cross-provider secret disclosure.
 - Stripe also accepts STRIPE_TEST_API_KEY only when it starts with sk_test_, and SasPay refuses sk_live_ keys unless SASPAY_ALLOW_LIVE=true, because every credential the owner supplied so far is a test key.
+- The payment test journey at /admin/payment-tests is gated server-side by canReviewAudit, offers checkout only for providers whose key is a test key, and creates or deletes only the caller's own is_demo orders with TEST- references, so tests never charge real money or touch real orders.

@@ -21,6 +21,13 @@ export function cardPaymentsReady(): boolean {
     && Boolean(secretKey() && process.env["STRIPE_WEBHOOK_SECRET"]);
 }
 
+/** Nature de la clé utilisée, sans jamais exposer sa valeur. */
+export function stripeKeyMode(): "none" | "test" | "live" {
+  const key = secretKey();
+  if (!key) return "none";
+  return key.startsWith("sk_test_") ? "test" : "live";
+}
+
 function requireSecretKey(): string {
   const key = secretKey();
   if (!key) throw new Error("Stripe key not configured");

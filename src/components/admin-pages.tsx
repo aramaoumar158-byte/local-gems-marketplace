@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { compact, fcfa } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { AdminAuditLog } from "@/components/admin-audit-log";
+import { AdminPaymentTests } from "@/components/admin-payment-tests";
 
 const db = supabase as any;
 
@@ -417,6 +418,7 @@ export function AdminPage({ slug = "" }: { slug?: string }) {
     case "categories": return <CategoriesPage />;
     case "notifications": return <NotificationsPage />;
     case "settings": return <SettingsPage />;
+    case "payment-tests": return <AdminPaymentTests />;
     default: return <DashboardShell role="admin" title="Page introuvable"><p className="text-sm text-muted-foreground">Cette section d'administration n'existe pas.</p></DashboardShell>;
   }
 }

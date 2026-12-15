@@ -12,6 +12,13 @@ export function saspayKeyAllowed(key: string | undefined): boolean {
   return key.startsWith('sk_test_') || process.env['SASPAY_ALLOW_LIVE'] === 'true';
 }
 
+/** Nature de la clé utilisée, sans jamais exposer sa valeur. */
+export function saspayKeyMode(): 'none' | 'test' | 'live' {
+  const key = process.env['SASPAY_API_KEY'];
+  if (!key) return 'none';
+  return key.startsWith('sk_test_') ? 'test' : 'live';
+}
+
 /** Aucun encaissement tant que l'activation n'est pas explicite ET que les deux secrets sont présents. */
 export function saspayPaymentsReady(): boolean {
   return process.env['SASPAY_PAYMENTS_ENABLED'] === 'true'

@@ -25,7 +25,6 @@ export function providerReadyForTest(state: ProviderTestState): boolean {
 
 export function providerChecklist(state: ProviderTestState): ChecklistItem[] {
   const name = providerName(state.provider);
-  const keyLabel = state.provider === "saspay" ? "sk_test_..." : "sk_test_...";
   return [
     {
       id: `${state.provider}-enabled`,
@@ -35,7 +34,7 @@ export function providerChecklist(state: ProviderTestState): ChecklistItem[] {
     },
     {
       id: `${state.provider}-key`,
-      label: `${name} : clé de test présente (${keyLabel})`,
+      label: `${name} : clé de test présente (sk_test_...)`,
       ok: state.keyMode === "test",
       ...(state.keyMode === "test"
         ? {}
