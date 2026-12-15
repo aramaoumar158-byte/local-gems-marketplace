@@ -57,7 +57,8 @@ Nom officiel exact à utiliser partout : **ANW KA SUKU**
 - [x] Stripe : STRIPE_TEST_API_KEY (sk_test_), STRIPE_WEBHOOK_SECRET et STRIPE_PAYMENTS_ENABLED=true enregistrés — mode test uniquement, aucune clé réelle dans ce projet
 - [ ] Stripe : paiement de test bout en bout avec une carte de test, et endpoint à créer dans Stripe vers https://mali-makers-market.lovable.app/api/public/stripe-webhook
 - [x] Parcours de test guidé /admin/payment-tests (réservé aux administrateurs, vérifié côté serveur) : contrôle de configuration, commande fictive TEST-… de 1 000 FCFA marquée « Démo », paiement SasPay ou Stripe en mode test, suivi du statut, nettoyage
-- [ ] Test de paiement bout en bout par le propriétaire — nécessite un compte administrateur connecté, aucun compte administrateur n'est disponible ici pour le faire à sa place
+- [x] Accès à /admin/payment-tests vérifié : le compte du propriétaire était Fabricant seulement, il a été mis administrateur à sa demande ; la page s'ouvre et affiche SasPay et Stripe « Prêt pour un paiement de test »
+- [ ] Test de paiement bout en bout par le propriétaire — la page est accessible et la configuration est verte, il reste à créer la commande de test puis payer avec une carte de test
 - [ ] Passage en argent réel : seulement après validation des tests et demande explicite du propriétaire
 
 ## Plus tard (hors sprint 1)
